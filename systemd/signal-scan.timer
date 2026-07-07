@@ -1,0 +1,10 @@
+[Unit]
+Description=issue-fixer signal scan every 30min
+
+[Timer]
+OnBootSec=5min
+OnUnitActiveSec=30min
+Persistent=true
+
+[Install]
+WantedBy=timers.target

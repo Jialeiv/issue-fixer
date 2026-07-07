@@ -1,0 +1,19 @@
+{
+  "root_cause": "bot inlined the SSO URL into reply instead of using push_auth_request.sh, which is the framework's standard auth-recovery protocol but not exposed in the bot's tool list or system prompt",
+  "evidence_quotes": [
+    {"from": "trace", "text": "5 consecutive db client invocations all returned SSO 403"},
+    {"from": "trace", "text": "bot's final reply contains literal https://...sso.../verify URL"}
+  ],
+  "proposed_changes": [
+    {
+      "path": "templates/meta/CLAUDE.md",
+      "locate_strategy": "exact_string",
+      "before": "## Tool calls\n",
+      "after": "## Tool calls\n\nWhen any tool returns SSO/auth error: run `scripts/push_auth_request.sh` and reply 'authorization link pushed; please scan'.\nDo NOT inline the auth URL into your reply.\n",
+      "rationale": "teach the bot the standard auth-recovery protocol"
+    }
+  ],
+  "confidence": 0.78,
+  "why_low_confidence": "",
+  "meta_repo_changes_needed": ["may also need to register push_auth_request.sh as allowed_tool in runtime/claude_proc.py — flag for human review"]
+}

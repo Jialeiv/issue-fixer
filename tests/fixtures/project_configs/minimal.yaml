@@ -1,0 +1,25 @@
+name: minimal
+repo:
+  repo_path: foo/bar
+  main_branch: main
+  trace_dir: /tmp/traces
+issue_contract:
+  expected_section: "## Expected"
+  symptom_section: "## Symptom"
+  trace_section: "## Trace"
+  trace_id_regex: '[a-f0-9]{32}'
+verification:
+  required:
+    - name: t
+      cmd: "true"
+      timeout: 10
+      cwd: "."
+  optional: []
+fix_contract:
+  branch_prefix: "fixer/"
+  mr_target: "main"
+  draft_threshold: 0.5
+  max_per_batch: 1
+  static_validation:
+    max_diff_lines: 50
+context_hints: []

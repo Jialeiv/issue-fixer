@@ -1,0 +1,21 @@
+[Unit]
+Description=issue-fixer one-shot batch (pull backlog issues → diagnose → patch → draft PR)
+After=network-online.target
+Wants=network-online.target
+StartLimitBurst=5
+StartLimitIntervalSec=300
+
+[Service]
+Type=oneshot
+# Edit WorkingDirectory + --config to your checkout / project config.
+WorkingDirectory=%h/issue-fixer
+ExecStart=%h/issue-fixer/.venv/bin/fixer-run --config %h/issue-fixer/myproject.yaml
+StandardOutput=append:%h/.state/fixer/batch.log
+StandardError=append:%h/.state/fixer/batch.log
+
+# Secrets/env: gh auth is read from the gh CLI config; claude CLI reads its own
+# credentials. Put any extra env (e.g. CLAUDE_CODE_OAUTH_TOKEN, FIXER_ALERT_CHAT_ID,
+# ISSUE_FIXER_OTLP_ENDPOINT) in this optional file.
+EnvironmentFile=-%h/.config/issue-fixer/env
+
+Environment=PATH=%h/.local/bin:/usr/local/bin:/usr/bin:/bin

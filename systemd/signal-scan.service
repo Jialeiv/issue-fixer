@@ -1,0 +1,11 @@
+[Unit]
+Description=issue-fixer signal scan (sources → judge → needs-review issues)
+
+[Service]
+Type=oneshot
+# backstop: a source may run a synchronous LLM call; cap the whole scan.
+TimeoutStartSec=600
+WorkingDirectory=%h/issue-fixer
+EnvironmentFile=-%h/.config/issue-fixer/env
+Environment=PATH=%h/.local/bin:/usr/local/bin:/usr/bin:/bin
+ExecStart=%h/issue-fixer/.venv/bin/fixer-signal-scan --config %h/issue-fixer/myproject.yaml --no-dry-run

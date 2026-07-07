@@ -1,0 +1,57 @@
+# issue-fixer project config — copy to myproject.yaml and edit.
+# Used by both `fixer-run` (the fix pass) and `fixer-signal-scan` (the upstream).
+
+name: myservice                 # logical project name (state isolation, branch labels)
+service: myservice              # service identifier copied onto signals
+
+repo:
+  repo_path: you/your-repo      # GitHub owner/repo the fixer patches + files issues to
+  main_branch: main
+  trace_dir: /path/to/traces    # dir holding execution-trace jsonl referenced by issues
+
+# How the parser locates sections + the trace id inside an issue body.
+issue_contract:
+  expected_section: "## Expected"
+  symptom_section: "## Symptom"
+  trace_section: "## Trace"
+  trace_id_regex: 'trace_id:\s*([a-f0-9]{32})'
+
+# Verification steps run in the patched workspace. Red `required` → comment, no PR.
+verification:
+  required:
+    - name: tests
+      cmd: "pytest -q"
+      timeout: 300
+      cwd: "."
+  optional: []
+
+fix_contract:
+  branch_prefix: "fixer/"
+  mr_target: "main"
+  draft_threshold: 0.7          # diagnosis confidence below this → comment only
+  max_per_batch: 3
+  static_validation:
+    max_diff_lines: 200
+  # self_correct_retries: 0     # feed workspace truth back to the diagnoser on anchor-invalid
+
+context_hints:
+  - "where the core modules live; where persona/prompt files live; what to grep"
+
+# --- signal layer (fixer-signal-scan) ---
+fix_repo: you/your-repo         # where needs-review issues are filed
+signals:
+  - type: prometheus
+    base_url: http://prometheus.example:9090
+    queries:
+      - expr: 'sum(rate(http_requests_total{status=~"5.."}[5m]))'
+        severity: critical      # critical | warning | risk
+        threshold: 1.0
+        comparator: '>'         # '>' (default) or '<'
+        title: '5xx error rate elevated'
+        suspected_area: 'http handler'
+        is_code_bug_hint: 0.6   # 0..1 prior that it's a code bug
+
+signal_judge:
+  min_severity: warning
+  require_code_bug: true
+  code_bug_threshold: 0.5

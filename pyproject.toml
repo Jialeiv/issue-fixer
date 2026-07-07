@@ -1,0 +1,57 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "issue-fixer"
+version = "0.1.0"
+description = "Signal-driven automated fix framework: detect → diagnose → patch → PR, behind a human-approval gate"
+requires-python = ">=3.11"
+license = { text = "MIT" }
+readme = "README.md"
+dependencies = [
+    "pyyaml>=6.0",
+    "jsonschema>=4.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0",
+    "pytest-cov>=4.0",
+    "ruff>=0.5",
+    "mypy>=1.10",
+]
+
+[project.scripts]
+fixer-run = "bin.fixer_run:main"
+fixer-signal-scan = "bin.signal_scan:main"
+
+# Signal sources from plugin packages register here:
+#   [project.entry-points."issue_fixer.signal_sources"]
+#   my_apm = "my_pkg.sources:build_my_apm"
+
+[tool.setuptools]
+packages = ["fixer", "signals", "signals.sources", "bin"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "SIM"]
+ignore = ["E501"]
+
+[tool.mypy]
+python_version = "3.11"
+strict = true
+warn_unused_ignores = true
+
+[[tool.mypy.overrides]]
+module = "jsonschema"
+ignore_missing_imports = true
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = [
+    "live_llm: tests that hit the real claude CLI (excluded from CI)",
+]

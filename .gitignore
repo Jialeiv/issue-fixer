@@ -1,0 +1,16 @@
+__pycache__/
+*.pyc
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.venv/
+*.egg-info/
+htmlcov/
+.coverage
+/dist/
+/build/
+/tmp/
+
+# runtime state + real config
+.state/
+config.yaml

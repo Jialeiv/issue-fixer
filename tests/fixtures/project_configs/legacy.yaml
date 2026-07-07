@@ -1,0 +1,32 @@
+name: legacy
+repo:
+  repo_path: acme/legacy
+  main_branch: main
+  trace_dir: /tmp/legacy/.state/traces
+
+issue_contract:
+  expected_section: "## Expected"
+  symptom_section: "## Symptom"
+  trace_section: "## Trace"
+  trace_id_regex: 'trace_id:\s*([a-f0-9]{32})'
+
+verification:
+  required:
+    - name: tests
+      cmd: "pytest -v src/"
+      timeout: 300
+      cwd: "."
+  optional: []
+
+fix_contract:
+  branch_prefix: "fixer/"
+  mr_target: "main"
+  draft_threshold: 0.7
+  max_per_batch: 3
+  static_validation:
+    max_diff_lines: 200
+
+context_hints:
+  - "src/ houses the core modules; persona/prompt files live under templates/"
+  - "tool allow/deny config entry point is in the runner module (grep the real names while diagnosing)"
+  - "changes under src/ must run the test suite before opening a PR"
